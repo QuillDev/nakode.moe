@@ -1,29 +1,5 @@
-const scenery = [
-  "plate",
-  "sky",
-  "blue",
-  "sunrise",
-  "city",
-  "rail",
-  "beam",
-  "moon",
-  "time",
-  "soda",
-  "cat",
-  "train",
-  "cabin",
-  "diner",
-  "stack",
-  "mug",
-  "banks",
-];
-const frameNumbers = [
-  0, 9, 12, 15, 18, 21, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
-  44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 84, 86, 88,
-  90, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 144,
-  146, 147, 155, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
-  175, 176, 196, 198, 200, 201, 202, 203, 206, 208, 209, 210, 211,
-];
+const backgrounds = ["sky", "blue", "sunrise", "city", "rail", "cabin", "diner"];
+const props = ["plate", "moon", "time", "soda", "cat", "train", "stack", "mug", "banks"];
 const frame = $(".world"),
   set = $(".set"),
   front = $(".front"),
@@ -66,14 +42,14 @@ function dot(x, y, w, h, c) {
 // Perform the pixel enlargement once. Sub-pixel motion samples the enlarged
 // texture, not the tiny originals, so distant lights do not blink in and out.
 function stamp(img, x, y, w = art[img].width, h = (w * art[img].height) / art[img].width) {
-  const id = img === "banks" ? img + w : img;
+  const id = `${img}:${w}`;
   let layer = textures.get(id);
   if (!layer) {
     layer = document.createElement("canvas");
     layer.width = round(w * density);
     layer.height = round(h * density);
     const p = layer.getContext("2d", { willReadFrequently: true });
-    p.imageSmoothingEnabled = false;
+    p.imageSmoothingEnabled = layer.width < art[img].width;
     p.drawImage(art[img], 0, 0, layer.width, layer.height);
     textures.set(id, layer);
   }
@@ -128,18 +104,50 @@ function breeze(front) {
 }
 let light = 0,
   temperature = 0;
+function moon(x, y, diameter) {
+  if (items.includes("wish")) {
+    ctx.beginPath();
+    ctx.fillStyle = "#fff4b21b";
+    ctx.arc(x, y, diameter / 2 + 5 + sin(t * 1.8) * 2, 0, PI * 2);
+    ctx.fill();
+  }
+  stamp("moon", x - diameter / 2, y - diameter / 2, diameter, diameter);
+}
 function landscape() {
   ctx = backdrop;
   foreground.clearRect(0, 0, W, H);
-  const cab = scene === "carriage",
-    cafe = scene === "cafe",
-    night = scene === "blue" || cab,
-    dawn = scene === "dawn" || cafe,
-    station = !cab && !cafe,
-    small = W < 407;
-  const stretch = max(402, W + 10),
-    offset = (W - stretch) / 2,
-    dx = px * 2.8;
+  const small = W < 407,
+    stretch = max(400, W + 10),
+    dx = px * 2.8,
+    offset = (W - stretch) / 2 + dx;
+  if (scene === "carriage") {
+    repeat("city", -t * 32, 111, 444, 90);
+    stamp("cabin", offset, 0, stretch, H);
+    moon(W * (small ? 0.91 : 0.764) + dx, 73, small ? min(30, W * 0.108) : 36);
+    for (let k = 0; k < 2; k++) dot(wrap(k * 155 + t * 280, W + 800) - 20, 0, 17, 195, "#e9c69117");
+    return;
+  }
+  if (scene === "cafe") {
+    stamp("diner", offset, 0, stretch, H);
+    ctx = foreground;
+    const mug = W - (small ? 45 : 94);
+    stamp("stack", small ? 3 : 30, small ? 222 : 201, small ? min(68, W * 0.25) : 112);
+    stamp("mug", mug, small ? 228 : 221, small ? 40 : 59);
+    for (let k = 0; k < 3; k++)
+      for (let i = 0; i < 14; i++) {
+        let u = wrap(i + t * 9 + k * 5, 22);
+        ctx.globalAlpha = 0.66 - u * 0.027;
+        dot(
+          mug + (small ? 12 : 17) + k * 6 + sin(u * 0.38 + t * 2) * 2,
+          (small ? 236 : 229) - u * 1.5,
+          1.6,
+          2,
+          "#fffce0",
+        );
+      }
+    ctx.globalAlpha = 1;
+    return;
+  }
   stamp("sky", offset, 0, stretch, H);
   if (light > 0) {
     ctx.globalAlpha = light;
@@ -175,7 +183,7 @@ function landscape() {
     }
     ctx.globalAlpha = 1;
   }
-  if (light > 0 && !cab) {
+  if (light > 0) {
     const points = [
         [0, 4],
         [3, 0],
@@ -203,50 +211,18 @@ function landscape() {
     ctx.globalAlpha = 1;
   }
   const r = small ? min(32, W * 0.13) : 44,
-    mx = W * (small ? 0.822 : 0.764) - r / 2 + dx,
-    my = small ? 12 : 32;
-  if (station) place("moon", mx - dx, my, r, r);
-  if (!cafe) {
-    for (let i = 3; i > 0; i--) {
-      ctx.beginPath();
-      ctx.fillStyle = items.includes("wish") ? "#fff4b21b" : "#ffd5cb0a";
-      ctx.arc(mx + r / 2, my + r / 2, r / 2 + i * 6 + sin(t * 1.8) * 2, 0, PI * 2);
-      ctx.fill();
-    }
-    stamp("moon", mx, my, r);
-  }
+    mx = W * (small ? 0.89 : 0.764),
+    my = small ? 33 : 50 - light * 4 - temperature * 5;
+  place("moon", mx - r / 2, my - r / 2, r, r);
+  moon(mx + dx, my, r);
   ctx.filter = "none";
-  ctx.globalAlpha = mix(0.63, 0.26, light);
+  ctx.globalAlpha = mix(0.16, 0.09, light);
   repeat("banks", t * 2.7 + dx, 31, 558, 91);
-  ctx.globalAlpha = mix(0.46, 0.23, light);
   repeat("banks", 180 + t * 4.8 + dx, 69, 427, 65);
   ctx.globalAlpha = 1;
-  const cw = cab ? 576 : round(stretch),
-    cx = cab ? -t * 32 : offset + dx;
-  repeat("city", cx, 0, cw, H);
-  if (light > 0.001) {
-    ctx.globalAlpha = light;
-    repeat("nightcity", cx, 0, cw, H);
-    ctx.globalAlpha = 1;
-  }
-  for (let [a, b] of [
-    [89, 104],
-    [278, 121],
-    [360, 116],
-    [492, 131],
-    [186, 146],
-  ]) {
-    let x = wrap(cx + (a * cw) / 576, W === cw ? W : cw);
-    ctx.globalAlpha = ramp(0.12, 0.8, sin(t * 2.55 + a));
-    {
-      dot(x - 1, b - 1, 3, 3, "#ff488a");
-      dot(x, b, 1, 1, "#fff6da");
-    }
-    ctx.globalAlpha = 1;
-  }
   for (let n = 0; n < 63; n++) {
-    let x = wrap(cx + n * 77.534, cw),
-      y = 191 + wrap(n * 16.67, 43);
+    let x = wrap(dx + n * 77.534, W),
+      y = 163 + wrap(n * 16.67, 43);
     ctx.globalAlpha = ramp(0.22, 0.84, sin(n * 34 + t * 0.63));
     dot(x, y, 1 + (n % 3), 2, n % 2 ? "#ffda92" : "#ff8cb8");
     ctx.globalAlpha = 1;
@@ -263,43 +239,9 @@ function landscape() {
     dot(x, 206, 23, 1, "#c05888");
   }
   dot(road + 212, 204, 3, 2, "#fff9c4");
-  if (cab) {
-    repeat("rail", -t * 101, 28, 576, 282);
-    stamp("cabin", offset, 0, stretch, H);
-    for (let k = 0; k < 2; k++) dot(wrap(k * 155 + t * 280, W + 800) - 20, 0, 17, 195, "#e9c69117");
-    return;
-  }
-  if (cafe) {
-    stamp("diner", offset, 0, stretch, H);
-    ctx = foreground;
-    const mug = W - (small ? 49 : 94);
-    stamp("stack", small ? -11 : 36, 211, small ? 84 : 123);
-    stamp("mug", mug, 221, small ? 45 : 59);
-    for (let k = 0; k < 3; k++)
-      for (let i = 0; i < 14; i++) {
-        let u = wrap(i + t * 9 + k * 5, 22);
-        ctx.globalAlpha = 0.66 - u * 0.027;
-        dot(
-          mug + (small ? 12 : 17) + k * 6 + sin(u * 0.38 + t * 2) * 2,
-          229 - u * 1.5,
-          1.6,
-          2,
-          "#fffce0",
-        );
-      }
-    ctx.globalAlpha = 1;
-    return;
-  }
   train();
-  stamp("rail", offset + dx, 0, stretch, H);
+  stamp("rail", offset, 170, stretch, 112);
   breeze(false);
-  const beam = small ? min(68, W * 0.17) : 109;
-  stamp("beam", 0, 0, beam, H);
-  ctx.save();
-  ctx.translate(W, 0);
-  ctx.scale(-1, 1);
-  stamp("beam", 0, 0, beam, H);
-  ctx.restore();
   if (!small && W >= 510) {
     stamp("plate", W * 0.199, 0, 66);
     ctx.globalAlpha = ramp(0.1, 1, sin(t * 1.7));
@@ -339,8 +281,8 @@ function landscape() {
   if (stripe < 36) dot(sx + sw * 0.14, sy + sh * 0.18 + (stripe * sw) / 58, sw * 0.65, 2, "#f9ffdf6b");
   ctx.globalAlpha = 1;
   // Platform bench, sleeping stationmaster and a dissolving snore.
-  const catW = small ? min(55, W * 0.211) : 78,
-    catX = small ? 4 : W * 0.148 - catW * 0.42,
+  const catW = small ? min(51, W * 0.18) : 78,
+    catX = small ? 2 : W * 0.148 - catW * 0.42,
     catY = 218 - catW * 0.49;
   let bench = small ? 0 : catX - 28,
     bw = small ? catW + 8 : catW + 57;
@@ -442,105 +384,60 @@ const mix = (a, b, u) => a + (b - a) * u,
     return x * x * (3 - 2 * x);
   },
   ramp = (a, b, v) => smooth((v - a) / (b - a));
-const drawings = new Map();
-let petUntil = -2,
-  pose = "home",
-  cursor = 0,
-  act = "rest",
-  until = 0;
-hero.width = 564;
-hero.height = 720;
-hero.style.transformOrigin = "50% 85%";
+let pose = "home",
+  petted = false,
+  lastWind = -1;
+hero.width = 400;
+hero.height = 512;
 function changePose(next) {
   pose = next;
-  hero.dataset.pose = next;
-  if (reduced.matches) return;
-  if (current === "cat" || current === "pet") startAct("glance");
-  else if (next === "laugh" || next === "grin") pat();
-  else if (next === "home" || next === "think" || next === "awe") startAct("glance");
-  else if (next === "smug") startAct("tilt");
-  else startAct("blink");
+  petted = false;
 }
-function pat() {
-  startAct("nod");
+function expression() {
+  if (reduced.matches) return pose;
+  if (petted && idle < 1.24) return "grin";
+  if (idle >= 17.5) return "sleep";
+  if (idle >= 17.25) return "blink";
+  if (!petted && idle < 2.6) return pose;
+  if (idle > 10 && idle < 11.5) return "think";
+  if (wrap(idle - 3.4, 4.1) < 0.14) return "blink";
+  return "home";
 }
-// Neutral, the sidelong glance and the raised brow are the joining poses.
-// Finish the movement in progress before taking a new branch.
-let pending = "";
-function startAct(next) {
-  pending = next;
-  if (act === "rest" || act === "hold") return;
-  if (act === "glance" && cursor >= 66) cursor = max(82, cursor);
-  if (act === "nod" && cursor >= 176) cursor = max(195, cursor);
-}
-function perform(dt) {
-  if (idle >= 17.5 && act === "sleep" && !pending) return;
-  if (idle >= 16.4 && !pending && act !== "sleep" && act !== "nod") startAct("nod");
-  if (act === "sleep") {
-    act = "nod";
-    cursor = 195;
-  }
-  if (
-    act === "hold" &&
-    ((pending && pending !== "tilt" && pending !== "nod") || (!pending && t >= until))
-  )
-    act = "untilt";
-  if (act === "rest" && !pending && t >= until) pending = idle > 9 ? "glance" : "blink";
-  if (act === "rest" && pending) {
-    act = pending === "nod" ? "tilt" : pending;
-    if (pending !== "nod") pending = "";
-    cursor = { glance: 0, blink: 83, tilt: 96 }[act];
-  }
-  if (act === "hold" && pending) {
-    if (pending === "nod") {
-      act = "nod";
-      cursor = 143;
-    } else until = t + 3;
-    pending = "";
-  }
-  if (act === "rest" || act === "hold") return;
-  cursor += dt * (act === "untilt" ? -24 : pending ? 36 : 24);
-  if (act === "glance" && pending && cursor >= 66 && cursor < 82) cursor = 82;
-  if (act === "tilt" && cursor >= 114) {
-    cursor = 114;
-    act = "hold";
-    until = t + 3.6;
-    return;
-  }
-  if (act === "nod" && cursor >= 176 && cursor < 195) {
-    if (idle >= 17.5 && !pending) {
-      act = "sleep";
-      cursor = 176;
-      return;
-    }
-    cursor = pending ? 195 : max(cursor, 184);
-  }
-  if (
-    ((act === "glance" || act === "blink") && cursor >= 94) ||
-    (act === "nod" && cursor >= 211) ||
-    (act === "untilt" && cursor <= 96)
-  ) {
-    act = "rest";
-    cursor = 0;
-    until = t + 3.1 + 0.75 * cos(t * 2.22);
-  }
-}
-function rigTime(dt) {
-  if (!reduced.matches) perform(dt);
-  const at = reduced.matches
-    ? { home: 0, smug: 114, grin: 155, laugh: 176, think: 21, awe: 66, soft: 0 }[pose]
-    : cursor;
-  const cel = frameNumbers.findLast((n) => n <= at && drawings.has(n));
-  if (hero.dataset.cel !== String(cel)) {
+function rigTime() {
+  const wanted = expression();
+  const cel = art[wanted] ? wanted : "home";
+  // The passing breeze only moves the ponytail. Its 8 by 4 sheet is shared by the awake poses.
+  const wind = reduced.matches || !art.breeze || cel === "sleep" ? -1 : floor(wrap(t - 1, 8) * 24);
+  const gust = wind < 32 ? wind : -1;
+  if (hero.dataset.cel !== cel || gust !== lastWind) {
     portrait.clearRect(0, 0, hero.width, hero.height);
-    portrait.drawImage(drawings.get(cel), 0, 0);
+    portrait.drawImage(art[cel], 0, 0);
+    if (gust >= 0) {
+      const width = art.breeze.width / 8;
+      portrait.clearRect(0, 0, width, hero.height);
+      portrait.drawImage(
+        art.breeze,
+        (gust % 8) * width,
+        floor(gust / 8) * hero.height,
+        width,
+        hero.height,
+        0,
+        0,
+        width,
+        hero.height,
+      );
+    }
     hero.dataset.cel = cel;
+    lastWind = gust;
   }
-  const sway = sin(t * 1.23) * 0.23 + px * 0.29,
-    breath = sin(1.89 * t + 0.34) * 0.28;
+  // Move in whole sprite pixels so the ink stays on the same grid as she breathes.
+  const sway = round(sin(t * 1.23) * 1.2 + px * 2),
+    breath = sin(1.89 * t + 0.34) * 1.5,
+    nod = cel === "grin" || cel === "laugh" ? sin(PI * clamp(idle / 0.64)) : 0,
+    rise = round(breath + nod * 6);
   hero.style.transform = reduced.matches
     ? "translateX(-50%)"
-    : `translate3d(${-50 + sway}%,${breath}%,0) rotate(${sway * 0.96}deg)`;
+    : `translate(${-50 + (sway * 100) / hero.width}%,${(rise * 100) / hero.height}%)`;
 }
 function frameActor() {
   const h = min(H * 1.21, max(H * 1.018, W * 1.18), W * 1.235);
@@ -581,7 +478,7 @@ function train() {
   for (let i = 0; i < n; i++) {
     const a = x + i * 484;
     if (a >= W || a < -486) continue;
-    stamp("train", a, 187);
+    stamp("train", a, 187, 486);
   }
   const tail = x + n * 484 - 4;
   if (tail > 0 && tail < W + 15) {
@@ -636,11 +533,11 @@ function holdScenery(from) {
     dissolve.onfinish = () => held.remove();
   }
 }
-function paint(dt = 0) {
+function paint() {
   if (!ready) return;
   lightTime();
   landscape();
-  rigTime(dt);
+  rigTime();
 }
 let priorBounds;
 function size() {
@@ -668,7 +565,7 @@ function animate(now) {
   idle += dt;
   px = mix(px, aim, 1 - Math.exp(-dt * 4.3));
   if (idle >= 18 && idle - dt < 18) feel("zzz");
-  paint(dt);
+  paint();
   request = requestAnimationFrame(animate);
 }
 function startClock() {
@@ -693,24 +590,19 @@ async function loadImage(url) {
   await img.decode();
   return img;
 }
-async function loadPose(n) {
-  drawings.set(n, await loadImage(`art/n${n}.webp`));
+async function loadPose(name) {
+  art[name] = await loadImage(`art/${name}.webp`);
+  if (reduced.matches && pose === name) paint();
 }
 async function loadArt() {
   // The story needs just the first pose. Let the rest arrive while the reader plays.
   await Promise.all([
-    loadPose(0),
-    ...scenery.map(async (name) => {
-      art[name] = await loadImage(`art/${name}.png`);
+    loadPose("home"),
+    ...[...backgrounds, ...props].map(async (name) => {
+      const extension = backgrounds.includes(name) ? "webp" : "png";
+      art[name] = await loadImage(`art/${name}.${extension}`);
     }),
   ]);
-  const blue = document.createElement("canvas");
-  blue.width = 576;
-  blue.height = 282;
-  const c = blue.getContext("2d", { willReadFrequently: true });
-  c.filter = "hue-rotate(-26deg) brightness(.73)";
-  c.drawImage(art.city, 0, 0);
-  art.nightcity = blue;
   ready = true;
   size();
   new ResizeObserver(size).observe(frame);
@@ -720,6 +612,7 @@ async function loadArt() {
   document.addEventListener("visibilitychange", startClock);
   reduced.onchange = () => {
     if (reduced.matches) {
+      petted = false;
       reveal();
       for (let a of frame.getAnimations({ subtree: true })) a.cancel();
       for (let old of all(".held")) old.remove();
@@ -729,14 +622,13 @@ async function loadArt() {
     startClock();
   };
 
-  const stills = [21, 66, 114, 155, 176];
-  await Promise.allSettled(stills.map(loadPose));
-  if (reduced.matches) paint();
-  function animatePoses() {
+  const expressions = ["soft", "think", "awe", "smug", "grin", "laugh", "blink", "sleep"];
+  await Promise.allSettled(expressions.map(loadPose));
+  function loadBreeze() {
     if (reduced.matches) return;
-    reduced.removeEventListener("change", animatePoses);
-    Promise.allSettled(frameNumbers.filter((n) => !drawings.has(n)).map(loadPose));
+    reduced.removeEventListener("change", loadBreeze);
+    loadPose("breeze").catch(() => {});
   }
-  reduced.addEventListener("change", animatePoses);
-  animatePoses();
+  reduced.addEventListener("change", loadBreeze);
+  loadBreeze();
 }

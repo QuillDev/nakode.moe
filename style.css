@@ -57,7 +57,6 @@ img,
 canvas {
   image-rendering: pixelated;
 }
-canvas.hero,
 canvas.front,
 canvas.set,
 canvas.held {
@@ -146,7 +145,7 @@ header {
   font-size: 25px;
 }
 header img {
-  width: 49px;
+  width: 36px;
 }
 .brand {
   font-size: 34px;
@@ -807,7 +806,7 @@ dialog .close {
     padding: 0 2px 0 4px;
   }
   header img {
-    width: 34px;
+    width: 29px;
   }
   .brand {
     font-size: 29px;
@@ -945,8 +944,14 @@ dialog .close {
   }
 }
 @media (max-width: 365px) {
-  .brand img {
+  .brand {
+    font-size: 24px;
+  }
+  .install svg {
     display: none;
+  }
+  .brand img {
+    width: 22px;
   }
   .time {
     display: none;

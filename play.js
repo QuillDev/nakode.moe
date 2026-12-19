@@ -281,9 +281,7 @@ function draw() {
     for (let [label, id] of answers) {
       let el = document.createElement("button");
       el.dataset.go = id;
-      el.innerHTML =
-        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2H6V4H10V2H14V4H16V9H14V11H12V13H10V15H6V13H4V11H2V9H0V4H2Z"/></svg>';
-      el.append(label);
+      el.append($(".tag svg").cloneNode(true), label);
       el.onpointerenter = el.onfocus = () => highlight([...opts.children].indexOf(el));
       el.onclick = () => choose(id, label);
       opts.appendChild(el);
@@ -410,9 +408,8 @@ frame.onclick = (e) => {
     e.clientY > rect.top + rect.height * 0.075 &&
     e.clientY < rect.top + rect.height * 0.45
   ) {
-    if (petUntil > t + 0.3 && !reduced.matches) return;
-    petUntil = t + 1.24;
-    pat();
+    if (petted && idle < 0.94) return;
+    petted = !reduced.matches;
     feel("heart");
     note(81, 0, 0.36, 0.057);
     note(85, 0.09, 0.31, 0.043);
