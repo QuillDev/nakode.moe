@@ -59,7 +59,7 @@ const scenes = {
     ["smug", "your to-dos come first. even if i find a really good meme in slack."],
   ],
   home: [
-    ["grin", "yes, please. i take up very little space.", null, "heart"],
+    ["grin", "yes, please. i was hoping you’d ask.", null, "heart"],
     ["soft", lines.home[1]],
   ],
   stay: [
