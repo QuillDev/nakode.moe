@@ -626,11 +626,13 @@ function startScene() {
 }
 async function loadArt() {
   const boot = $(".boot"),
-    game = $("main");
+    game = $("main"),
+    jingle = $("audio");
   let animation = $(".tube").getAnimations()[0];
   let skipped = false;
   function skip() {
     skipped = true;
+    jingle?.pause();
     animation?.finish();
   }
   function key(event) {
@@ -645,7 +647,8 @@ async function loadArt() {
   boot.onclick = skip;
   document.addEventListener("keydown", key, true);
   try {
-    // Load the opening scene while the CRT warms up.
+    // Never delay the station if playback is blocked or the sound is unavailable.
+    if (animation) jingle?.play().catch(() => {});
     await Promise.all([loadScene(), animation?.finished.catch(() => {})]);
     startScene();
     if (!skipped && !reduced.matches) {
@@ -655,6 +658,7 @@ async function loadArt() {
     }
   } finally {
     document.removeEventListener("keydown", key, true);
+    if (!ready || jingle?.currentTime === 0) jingle?.pause();
     boot.remove();
     game.inert = false;
   }
