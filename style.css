@@ -1124,11 +1124,55 @@ dialog .close {
   background: linear-gradient(transparent 34%, #ffa3cc10 48%, #ffc6dc15 50%, transparent 51%);
   animation: scan 1.7s 0.22s linear both;
 }
-.tube:after {
+.tube:after,
+.crt,
+dialog:modal:after {
   background:
     repeating-linear-gradient(#0b051840 0 1px, transparent 1px 4px),
     repeating-linear-gradient(90deg, #ff4e8908 0 1px, #6affed06 1px 2px, #a79bff0a 2px 3px),
     radial-gradient(ellipse, transparent 58%, #0603129c 100%);
+}
+/* Keep the scanlines lighter on the paper panels than on the scene. */
+.crt,
+dialog:modal:after {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.38;
+}
+.crt {
+  overflow: hidden;
+}
+.world:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: repeating-linear-gradient(#18082511 0 1px, transparent 1px 4px) fixed;
+}
+@media (max-width: 760px) {
+  .crt,
+  dialog:modal:after {
+    opacity: 0.33;
+  }
+}
+/* Move the glass to the top layer while reading a dialog. */
+dialog:modal:after {
+  content: "";
+}
+body:has(dialog:modal) .crt {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crt:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 38%, #ffceec20 48%, #fff0fb48 50%, transparent 50.4%);
+    animation: scan 6s 2s linear infinite both;
+  }
 }
 .boot-logo {
   display: grid;
