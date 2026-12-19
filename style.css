@@ -1082,6 +1082,24 @@ dialog .close {
   overflow: hidden;
   background: #090610;
 }
+.power,
+.boot.waiting .tube:before,
+.boot.waiting .meter {
+  display: none;
+}
+.boot.waiting .tube,
+.boot.waiting .tube *,
+.boot.waiting .wordmark:before,
+.boot.waiting .wordmark:after {
+  animation: none;
+}
+.boot.waiting .power {
+  display: block;
+  margin-top: 0.85em;
+  color: #ffb3d0;
+  font-size: max(22px, 0.29em);
+  text-shadow: 0 0 12px #ff659f99;
+}
 .tube {
   position: absolute;
   inset: 0;

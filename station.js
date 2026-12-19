@@ -628,28 +628,58 @@ async function loadArt() {
   const boot = $(".boot"),
     game = $("main"),
     jingle = $("audio");
-  let animation = $(".tube").getAnimations()[0];
+  let animation, powerOn;
   let skipped = false;
   function skip() {
     skipped = true;
     jingle?.pause();
+    powerOn?.();
+    powerOn = null;
     animation?.finish();
+  }
+  function press() {
+    if (!powerOn) return skip();
+    jingle.play().catch(() => {});
+    powerOn();
+    powerOn = null;
   }
   function key(event) {
     event.stopPropagation();
     if (event.metaKey || event.altKey || event.ctrlKey) return;
     if (["Escape", "Enter", " "].includes(event.key)) {
       event.preventDefault();
-      skip();
+      if (event.repeat) return;
+      if (event.key === "Escape") skip();
+      else press();
     }
   }
+  async function startup() {
+    if (reduced.matches) return;
+    animation = $(".tube").getAnimations()[0];
+    const intro = animation?.finished.catch(() => {});
+    if (!jingle || !animation) return intro;
+    // Play alongside the CRT. Only a browser gesture requirement should pause startup.
+    try {
+      await Promise.race([jingle.play(), intro]);
+      return intro;
+    } catch (error) {
+      if (error.name !== "NotAllowedError" || skipped || reduced.matches || !$(".power")) return intro;
+    }
+    boot.classList.add("waiting");
+    boot.setAttribute("aria-label", "Power on nakOS with sound");
+    await new Promise((resolve) => (powerOn = resolve));
+    boot.classList.remove("waiting");
+    boot.setAttribute("aria-label", "Skip nakOS startup");
+    if (skipped || reduced.matches) return;
+    animation = $(".tube").getAnimations()[0];
+    await animation?.finished.catch(() => {});
+  }
   game.inert = true;
-  boot.onclick = skip;
+  boot.onclick = press;
   document.addEventListener("keydown", key, true);
+  reduced.addEventListener("change", skip);
   try {
-    // Never delay the station if playback is blocked or the sound is unavailable.
-    if (animation) jingle?.play().catch(() => {});
-    await Promise.all([loadScene(), animation?.finished.catch(() => {})]);
+    await Promise.all([loadScene(), startup()]);
     startScene();
     if (!skipped && !reduced.matches) {
       boot.classList.add("leaving");
@@ -657,8 +687,10 @@ async function loadArt() {
       await animation?.finished.catch(() => {});
     }
   } finally {
+    reduced.removeEventListener("change", skip);
     document.removeEventListener("keydown", key, true);
-    if (!ready || jingle?.currentTime === 0) jingle?.pause();
+    if (!ready) skip();
+    else if (jingle?.currentTime === 0) jingle.pause();
     boot.remove();
     game.inert = false;
   }
