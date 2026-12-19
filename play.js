@@ -529,7 +529,7 @@ function splitBill() {
 function install() {
   modal(
     "Install nako",
-    `<p>Run nako on your own computer. Pick your system and copy the command.</p><nav><button>macOS / Linux</button><button>Windows</button></nav><div class="row cmd"><code></code><button aria-label="Copy command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 8h13v13H8ZM15 5V3H3v12h2"/></svg></button></div><p class="status" role="status"></p><a target="_blank" rel="noopener" href="https://github.com/QuillDev/nako#install">Setup instructions ↗</a>`,
+    `<p>Run nako on your own computer. Pick your system and copy the command.</p><nav><button>macOS / Linux</button><button>Windows</button></nav><div class="row cmd"><code></code><button aria-label="Copy command"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0 0H14V5H20V20H5V14H0ZM3 2H2V12H5V5H12V2ZM8 7H7V18H18V7Z" /></svg></button></div><p class="status" role="status"></p><a target="_blank" rel="noopener" href="https://github.com/QuillDev/nako#install">Setup instructions <svg viewBox="-2 -2 16 16" aria-hidden="true"><path d="M5 0H12V8H10V4H9V5H8V6H7V7H6V8H5V9H4V10H3V11H2V12H1V11H0V10H1V9H2V8H3V7H4V6H5V5H6V4H7V3H8V2H5Z" /></svg></a>`,
   );
   function os(i) {
     all("dialog nav button").forEach((b, j) => b.setAttribute("aria-pressed", i === j));

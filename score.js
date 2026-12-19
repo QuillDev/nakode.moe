@@ -94,8 +94,5 @@ function audioToggle(on) {
   sound.setAttribute("aria-pressed", playing);
   sound.title = playing ? "Mute music" : "Turn sound on";
   sound.setAttribute("aria-label", sound.title);
-  sound.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 9H6V7H8V5H10V3H12V21H10V19H8V17H6V15H2ZM${playing ? "14 8h2v2h2v4h-2v2h-2v-2h2v-4h-2ZM18 4h2v2h2v12h-2v2h-2v-2h2V6h-2Z" : "15 8h2v2h2V8h2v2h-2v4h2v2h-2v-2h-2v2h-2v-2h2v-4h-2Z"}"/></svg>`;
 }
 sound.onclick = () => audioToggle(!playing);
-sound.innerHTML =
-  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 9H6V7H8V5H10V3H12V21H10V19H8V17H6V15H2ZM15 8h2v2h2V8h2v2h-2v4h2v2h-2v-2h-2v2h-2v-2h2v-4h-2Z"/></svg>';

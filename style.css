@@ -211,6 +211,10 @@ dialog nav button:hover {
   width: 23px;
   height: 23px;
 }
+.sound[aria-pressed="true"] .muted,
+.sound[aria-pressed="false"] .waves {
+  display: none;
+}
 .sound[aria-pressed="true"],
 dialog nav [aria-pressed="true"] {
   background: #ffe993;
@@ -526,26 +530,36 @@ dialog nav [aria-pressed="true"] {
   height: 19px;
   background: var(--ink);
   clip-path: polygon(
-    0 37%,
-    43% 37%,
-    43% 0,
-    59% 0,
-    59% 14%,
-    73% 14%,
-    73% 28%,
-    87% 28%,
-    87% 42%,
-    100% 42%,
+    50% 0%,
+    57% 0%,
+    57% 8%,
+    64% 8%,
+    64% 17%,
+    71% 17%,
+    71% 25%,
+    79% 25%,
+    79% 33%,
+    86% 33%,
+    86% 42%,
+    93% 42%,
+    93% 50%,
+    100% 50%,
     100% 58%,
-    87% 58%,
-    87% 72%,
-    73% 72%,
-    73% 86%,
-    59% 86%,
-    59% 100%,
-    43% 100%,
-    43% 63%,
-    0 63%
+    93% 58%,
+    93% 67%,
+    86% 67%,
+    86% 75%,
+    79% 75%,
+    79% 83%,
+    71% 83%,
+    71% 92%,
+    64% 92%,
+    64% 100%,
+    50% 100%,
+    50% 67%,
+    0% 67%,
+    0% 33%,
+    50% 33%
   );
   animation: nudge 0.92s ease-in-out alternate infinite;
 }
@@ -689,7 +703,7 @@ dialog h2 {
 }
 dialog .close {
   width: 40px;
-  font-size: 31px;
+  padding-inline: 0;
 }
 .content {
   background: var(--paper);
@@ -706,6 +720,11 @@ dialog .close {
 .content a {
   color: var(--berry);
   text-decoration: underline;
+}
+.content a svg {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
 }
 .content nav button,
 .content .key,
@@ -728,6 +747,7 @@ dialog .close {
 .cmd button {
   color: var(--ink);
   width: 44px;
+  padding-inline: 0;
 }
 .status {
   font-size: 14px;
