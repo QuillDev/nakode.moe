@@ -1092,3 +1092,202 @@ dialog .close {
     gap: 4px;
   }
 }
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: #090610;
+}
+.tube {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 5% / 7%;
+  background: radial-gradient(ellipse at 50% 47%, #48203e, #22132d 56%, #0e0b1d 88%);
+  box-shadow:
+    inset 0 0 8vmin 2vmin #090512,
+    inset 0 1vmin 3vmin #ffb1df30;
+  animation: power-up 2.1s linear both;
+}
+.tube:before,
+.tube:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.tube:before {
+  background: linear-gradient(transparent 34%, #ffa3cc10 48%, #ffc6dc15 50%, transparent 51%);
+  animation: scan 1.7s 0.22s linear both;
+}
+.tube:after {
+  background:
+    repeating-linear-gradient(#0b051840 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, #ff4e8908 0 1px, #6affed06 1px 2px, #a79bff0a 2px 3px),
+    radial-gradient(ellipse, transparent 58%, #0603129c 100%);
+}
+.boot-logo {
+  display: grid;
+  justify-items: center;
+  font-size: min(22vmin, 136px);
+  line-height: 1;
+  color: #fff7df;
+  text-shadow:
+    -0.016em 0 #ff418d,
+    0.016em 0 #8ae5fa,
+    0 0 0.16em #ff659fa6;
+}
+.boot-logo img {
+  width: 0.87em;
+  filter: drop-shadow(0 0 0.13em #ff559a99);
+  animation: stamp-paw 0.65s 0.23s both;
+}
+.wordmark {
+  position: relative;
+  animation: sign-on 0.28s 0.48s ease-out both;
+}
+.wordmark span {
+  color: #ff96c4;
+}
+.wordmark:before,
+.wordmark:after {
+  content: "";
+  position: absolute;
+  width: 0.26em;
+  height: 0.26em;
+  background: url(art/spark.png) center/contain no-repeat;
+  image-rendering: pixelated;
+  filter: brightness(1.8) drop-shadow(0 0 0.04em #ff84bf);
+  left: 19%;
+  top: -0.58em;
+  animation: twinkle 1.24s 0.58s steps(6) both;
+}
+.wordmark:after {
+  left: 74%;
+  top: -0.85em;
+  animation-delay: 0.79s;
+}
+.meter {
+  width: 1.83em;
+  height: 0.16em;
+  padding: 0.028em;
+  margin-top: 0.23em;
+  border: max(1px, 0.015em) solid #ffb3d0;
+  box-shadow: 0 0 0.1em #ff46844d;
+}
+.meter:after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: linear-gradient(to right, #ff87b2 80%, transparent 80%) 0 0 / 6.25% 100%;
+  animation: fill-meter 1.07s 0.72s steps(16) both;
+}
+@keyframes power-up {
+  0% {
+    transform: scale(0.03, 0.003);
+    background: #ffdbef;
+  }
+  7% {
+    transform: scale(0.95, 0.004);
+    background: #ffdbef;
+  }
+  9% {
+    transform: scale(0.98, 0.025);
+    background: #a34674;
+  }
+  10% {
+    transform: scale(0.99, 0.08);
+  }
+  16% {
+    transform: scale(1, 1.025);
+  }
+  20%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes scan {
+  from {
+    translate: 0 -55%;
+  }
+  to {
+    translate: 0 68%;
+  }
+}
+@keyframes stamp-paw {
+  0% {
+    transform: translateY(-0.46em) scale(0);
+  }
+  46% {
+    transform: translateY(0.08em) scale(1.12, 0.86);
+  }
+  71% {
+    transform: translateY(-0.07em) scale(0.96, 1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sign-on {
+  from {
+    opacity: 0;
+    transform: translateY(0.11em) scaleY(0.65);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    scale: 0;
+  }
+  28%,
+  67% {
+    scale: 1;
+  }
+}
+@keyframes fill-meter {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.boot.leaving {
+  --sweep: 0.32s ease-in both;
+  animation: tune-in var(--sweep);
+}
+@keyframes tune-in {
+  to {
+    clip-path: inset(100% 0 0);
+  }
+  from {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot {
+    display: none;
+  }
+}
+.boot.leaving:after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: #ffe5f1;
+  box-shadow: 0 4px 20px 4px #ff7fb7;
+  animation: sweep var(--sweep);
+}
+@keyframes sweep {
+  to {
+    top: 100%;
+  }
+}

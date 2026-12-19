@@ -594,7 +594,7 @@ async function loadPose(name) {
   art[name] = await loadImage(`art/${name}.webp`);
   if (reduced.matches && pose === name) paint();
 }
-async function loadArt() {
+async function loadScene() {
   // The story needs just the first pose. Let the rest arrive while the reader plays.
   await Promise.all([
     loadPose("home"),
@@ -603,6 +603,8 @@ async function loadArt() {
       art[name] = await loadImage(`art/${name}.${extension}`);
     }),
   ]);
+}
+function startScene() {
   ready = true;
   size();
   new ResizeObserver(size).observe(frame);
@@ -621,7 +623,41 @@ async function loadArt() {
     }
     startClock();
   };
-
+}
+async function loadArt() {
+  const boot = $(".boot"),
+    game = $("main");
+  let animation = $(".tube").getAnimations()[0];
+  let skipped = false;
+  function skip() {
+    skipped = true;
+    animation?.finish();
+  }
+  function key(event) {
+    event.stopPropagation();
+    if (event.metaKey || event.altKey || event.ctrlKey) return;
+    if (["Escape", "Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      skip();
+    }
+  }
+  game.inert = true;
+  boot.onclick = skip;
+  document.addEventListener("keydown", key, true);
+  try {
+    // Load the opening scene while the CRT warms up.
+    await Promise.all([loadScene(), animation?.finished.catch(() => {})]);
+    startScene();
+    if (!skipped && !reduced.matches) {
+      boot.classList.add("leaving");
+      animation = boot.getAnimations()[0];
+      await animation?.finished.catch(() => {});
+    }
+  } finally {
+    document.removeEventListener("keydown", key, true);
+    boot.remove();
+    game.inert = false;
+  }
   const expressions = ["soft", "think", "awe", "smug", "grin", "laugh", "blink", "sleep"];
   await Promise.allSettled(expressions.map(loadPose));
   function loadBreeze() {
