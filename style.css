@@ -439,10 +439,8 @@ dialog nav [aria-pressed="true"] {
   align-items: center;
   justify-content: flex-start;
   padding: 10px 6.3% 0 3.8%;
-  font:
-    750 clamp(19px, 2.05cqw, 28px)/1.36 nunito,
-    sans-serif;
-  letter-spacing: -0.022em;
+  font-size: clamp(23px, 2.52cqw, 34px);
+  line-height: 1.07;
   text-align: left;
   user-select: text;
   cursor: pointer;
@@ -500,10 +498,8 @@ dialog nav [aria-pressed="true"] {
     inset 2px 2px #fff,
     inset -3px -3px #f499b6,
     2px 2px var(--ink);
-  font:
-    800 clamp(15px, 1.55cqw, 21px)/1.1 nunito,
-    sans-serif;
-  letter-spacing: -0.014em;
+  font-size: clamp(19px, 1.94cqw, 25px);
+  line-height: 1.1;
   gap: 12px;
 }
 .options svg {
@@ -753,6 +749,7 @@ dialog .close {
   font-size: 14px;
 }
 .journal {
+  font: 21px/1.2 jersey, monospace;
   max-height: 52svh;
   overflow: auto;
   padding-right: 6px;
@@ -788,9 +785,6 @@ dialog .close {
     right: 2.7%;
     padding-inline: 12px;
     grid-template-columns: 54% 46%;
-  }
-  .speech {
-    font-size: 18px;
   }
   .options button {
     padding-inline: 10px;
@@ -882,11 +876,10 @@ dialog .close {
   .tag small {
     font-size: 18px;
   }
-  .speech,
-  .deck.beat .speech {
-    font-size: clamp(16px, 4.8cqw, 21px);
+  .speech {
+    font-size: clamp(18px, 5.55cqw, 22px);
     padding: 8px 4px 2px;
-    line-height: 1.19;
+    line-height: 1.03;
   }
   .options {
     gap: 6px;
@@ -900,7 +893,7 @@ dialog .close {
     grid-template-rows: 44px 44px;
   }
   .options button {
-    font-size: clamp(15px, 4.4cqw, 18px);
+    font-size: clamp(18px, 5.3cqw, 22px);
     padding: 0 4px 0 14px;
     gap: 7px;
   }
@@ -915,10 +908,6 @@ dialog .close {
   }
   .more img {
     width: 110px;
-  }
-  .deck.beat .speech {
-    font-size: clamp(18px, 5.15cqw, 23px);
-    line-height: 1.26;
   }
   .deck:after {
     inset: 6px;
@@ -985,12 +974,6 @@ dialog .close {
     right: 10px;
     padding-inline: 10px;
   }
-  .deck:not(.beat) .speech {
-    font-size: 15px;
-  }
-  .options button {
-    font-size: 14px;
-  }
   .stage {
     --paperH: 264px;
   }
@@ -1020,10 +1003,10 @@ dialog .close {
     --paperH: 163px;
   }
   .speech {
-    font-size: clamp(18px, 1.93cqw, 23px);
+    font-size: clamp(22px, 2.4cqw, 28px);
   }
   .options button {
-    font-size: 17px;
+    font-size: 20px;
   }
   .deck {
     padding-block: 9px;
@@ -1085,7 +1068,6 @@ dialog .close {
 }
 @media (max-width: 760px) {
   .deck:has(.options button:nth-child(4)) .speech {
-    font-size: clamp(15px, 4.35cqw, 18px);
     padding-top: 6px;
   }
   .options:has(button:nth-child(4)) {
