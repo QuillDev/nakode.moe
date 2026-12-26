@@ -534,7 +534,7 @@ function install() {
   function os(i) {
     all("dialog nav button").forEach((b, j) => b.setAttribute("aria-pressed", i === j));
     $("code").textContent = i
-      ? "iex (irm https://nako.bot/install.ps1)"
+      ? "irm https://nako.bot/install.ps1 | iex"
       : "curl -fsSL https://nako.bot/install.sh | bash";
     $(".status").textContent = i ? "Run in PowerShell." : "Run in Terminal.";
   }
